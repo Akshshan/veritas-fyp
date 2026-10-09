@@ -1,0 +1,10 @@
+#!/bin/sh
+DIR="$(cd "$(dirname "$0")" && pwd)"
+if [ -x "$DIR/../tools/apache-maven-3.9.9/bin/mvn" ]; then
+    exec "$DIR/../tools/apache-maven-3.9.9/bin/mvn" "$@"
+elif command -v mvn >/dev/null 2>&1; then
+    exec mvn "$@"
+else
+    echo "[ERROR] Maven not found."
+    exit 1
+fi
