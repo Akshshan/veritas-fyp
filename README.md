@@ -1,6 +1,6 @@
-# Veritas | Evidentiary Decision Support Platform
+# Veritas | Contradiction Decision Support Platform
 
-Veritas is a specialized evidentiary analysis and contradiction detection platform designed to assist criminal and corporate investigators in cross-evaluating multiple witness testimonies, identifying factual discrepancies, reconstructing chronological timelines, profiling longitudinal witness consistency, and generating court-admissible PDF investigative dossiers.
+Veritas is a specialized contradiction detection platform designed to assist criminal and corporate investigators in cross-evaluating multiple witness testimonies, identifying factual discrepancies, reconstructing chronological timelines, profiling longitudinal witness consistency, and generating court-admissible PDF investigative dossiers.
 
 ---
 
@@ -78,12 +78,67 @@ The Tamil-to-English translation pipeline in `ai-service/main.py` (lines 158–2
 
 ---
 
-## Installation & Setup Instructions
+## Running the Project in VS Code
+
+### One-time setup
+Install these first:
+- [VS Code](https://code.visualstudio.com/)
+- [Java 21 or newer](https://adoptium.net/) (check with `java -version`)
+- [Python 3.12](https://www.python.org/downloads/release/python-3120/) (tick "Add python.exe to PATH")
+- [Node.js LTS](https://nodejs.org/) (check with `node --version`)
+
+Maven does not need to be installed, because the project includes `mvnw.cmd`.
+
+### Steps
+1. Open VS Code, then **File → Open Folder** and select the project folder.
+2. Open a terminal with **Terminal → New Terminal**.
+3. Install the packages once:
+   ```
+   cd ai-service
+   py -3.12 -m pip install -r requirements.txt
+   cd ..\frontend
+   npm install
+   cd ..
+   ```
+4. You now need **3 terminals running at the same time**. Click the **+** icon in the terminal panel to open each new one.
+
+**Terminal 1: AI service**
+```
+cd ai-service
+py -3.12 -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+Wait for `Uvicorn running on http://127.0.0.1:8000`.
+
+**Terminal 2: Backend**
+```
+cd backend
+set JWT_SECRET=choose-any-long-secret-at-least-32-characters
+set BOOTSTRAP_ADMIN_PASSWORD=Admin@Veritas2026
+.\mvnw.cmd spring-boot:run
+```
+Wait for `Started VeritasApplication`. The first run takes a few minutes because it downloads dependencies.
+
+**Terminal 3: Frontend**
+```
+cd frontend
+npm run dev
+```
+
+5. Open **http://localhost:5173** in your browser and log in with the admin account.
+
+### Notes
+- Do not close the 3 terminals while using the app. Press **Ctrl+C** in each one to stop it.
+- The `set` commands only last for that terminal window. Run them again each time you open a new terminal for the backend.
+- If a port is already in use, close the old terminal that is still running the service.
+
+---
+
+## Installation & Setup Instructions (Detailed)
 
 ### Prerequisites
 - **Operating System**: Windows 10/11, Linux, or macOS
-- **Java**: JDK 21 (Eclipse Temurin or OpenJDK 21)
-- **Node.js**: v18.x or v20.x
+- **Java**: JDK 21 or newer (Eclipse Temurin or OpenJDK)
+- **Node.js**: v18.x or v20.x or newer LTS
 - **Python**: 3.12 (with PyTorch and Hugging Face packages)
 
 ### Step 1: Configure Environment Variables
@@ -99,6 +154,9 @@ DB_URL=jdbc:h2:file:./data/veritas_db;MODE=MySQL;DATABASE_TO_UPPER=FALSE;CASE_IN
 DB_USERNAME=sa
 DB_PASSWORD=
 
+# Security (set your own values)
+JWT_SECRET=choose-any-long-secret-at-least-32-characters
+
 # Bootstrap Administrator
 BOOTSTRAP_ADMIN_NAME=Lead Administrator
 BOOTSTRAP_ADMIN_EMAIL=admin@gmail.com
@@ -110,6 +168,8 @@ SMTP_PORT=587
 SMTP_USERNAME=your-organization@gmail.com
 SMTP_APP_PASSWORD=your-16-character-app-password
 ```
+
+> **Note on environment variables**: The backend reads these from the environment of the terminal it is started in. On Windows, use `set NAME=value` before running `.\mvnw.cmd spring-boot:run`.
 
 > **Note on SMTP**: If `SMTP_USERNAME` and `SMTP_APP_PASSWORD` are not provided, Veritas continues running safely. Forgot Password requests return `smtpConfigured: false` alongside the secure password reset link directly in the response for local development.
 
@@ -126,6 +186,8 @@ Verify health: `curl http://127.0.0.1:8000/health`
 ### Step 3: Start the Backend Service
 ```bash
 cd backend
+set JWT_SECRET=choose-any-long-secret-at-least-32-characters
+set BOOTSTRAP_ADMIN_PASSWORD=Admin@Veritas2026
 .\mvnw.cmd spring-boot:run
 ```
 Backend will start on `http://localhost:8080`. The bootstrap administrator account is automatically initialized.
@@ -147,12 +209,4 @@ Frontend will be accessible at `http://localhost:5173`.
 | **System Administrator** | `admin@gmail.com` | `Admin@Veritas2026` | Full administrative control, user provisioning, audit ledger. |
 | **New Investigator** | Provisioned by Admin | One-time temporary password | Prompted to set permanent password on first login. |
 
----
-
-## Running Automated Verification Test
-
-To verify the full end-to-end flow, contradiction detection, timeline ordering, consistency scoring, and court-ready PDF generation:
-```bash
-py -3.12 scratch/verify_all.py
-```
-This runs the complete "Unauthorized Server Room Access" test case with all 6 statements and confirms outputs against live database entities.
+> The admin password above applies when `BOOTSTRAP_ADMIN_PASSWORD` is set to this value on a fresh database. Change it before any real deployment.
